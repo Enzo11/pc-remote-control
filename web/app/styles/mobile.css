@@ -1,51 +1,60 @@
 /* Touch-device overrides for noVNC's control bar. Scoped to (pointer: coarse) so a real mouse
- * keeps the original compact desktop sizing -- only touch gets the larger, easier targets. */
+ * keeps the original compact desktop sizing -- only touch gets the larger, easier targets.
+ *
+ * Shared tokens for the floating control family (keyboard toggle, panel toggle, scroll group):
+ * previously each button repeated its own copy of the same background/blur/active-state values,
+ * so the four read as separately bolted-on patches rather than one designed button family. One
+ * token set, referenced everywhere, makes that family cohere -- and any later tweak (darker glass,
+ * different accent) is a one-line change instead of a four-file hunt. */
+:root {
+    --pcrc-btn-bg: rgba(40, 40, 44, 0.85);
+    --pcrc-btn-bg-active: rgba(70, 70, 76, 0.9);
+    --pcrc-btn-icon: rgba(255, 255, 255, 0.85);
+    --pcrc-btn-blur: blur(4px);
+    --pcrc-btn-gap: max(16px, env(safe-area-inset-right));
+}
+
+/* Base look shared by every floating control -- each button below only sets its own size,
+ * position and icon. */
+#pcrc_floating_keyboard,
+#pcrc_panel_toggle,
+#pcrc_scroll_group button {
+    display: none;
+    position: fixed;
+    padding: 0;
+    border: none;
+    background: var(--pcrc-btn-bg);
+    backdrop-filter: var(--pcrc-btn-blur);
+    z-index: 1000;
+    cursor: pointer;
+}
+#pcrc_floating_keyboard:active,
+#pcrc_panel_toggle:active,
+#pcrc_scroll_group button:active {
+    background: var(--pcrc-btn-bg-active);
+}
 
 /* Always-visible floating keyboard button -- icon drawn with CSS, no image asset needed.
  * Hidden on a real desktop (mouse/keyboard already available); shown only for touch. */
 #pcrc_floating_keyboard {
-    display: none;
-    position: fixed;
-    right: max(16px, env(safe-area-inset-right));
+    right: var(--pcrc-btn-gap);
     bottom: max(16px, env(safe-area-inset-bottom));
     width: 56px;
     height: 56px;
     min-width: 56px;  /* a generic button rule elsewhere sets min-width:128px -- override it */
-    padding: 0;
     border-radius: 50%;
-    border: none;
-    background: rgba(40, 40, 44, 0.85);
-    backdrop-filter: blur(4px);
-    z-index: 1000;
-    cursor: pointer;
-}
-
-#pcrc_floating_keyboard:active {
-    background: rgba(70, 70, 76, 0.9);
 }
 
 /* A reliable top button to open/close the settings panel -- see panel-toggle.js and the removed
  * handle positioning rules below for why this replaces the native left-edge handle on touch. */
 #pcrc_panel_toggle {
-    display: none;
-    position: fixed;
     left: 50%;
     top: max(16px, env(safe-area-inset-top));
     transform: translateX(-50%);
     width: 56px;
     height: 44px;
     min-width: 56px;
-    padding: 0;
     border-radius: 14px;
-    border: none;
-    background: rgba(40, 40, 44, 0.85);
-    backdrop-filter: blur(4px);
-    z-index: 1000;
-    cursor: pointer;
-}
-
-#pcrc_panel_toggle:active {
-    background: rgba(70, 70, 76, 0.9);
 }
 
 /* Three-bar "menu" icon when closed, morphing into an X when open -- panel-toggle.js keeps
@@ -66,9 +75,9 @@
     height: 12px;
     transform: translate(-50%, -50%);
     background:
-        linear-gradient(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.85)) top / 100% 2px no-repeat,
-        linear-gradient(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.85)) center / 100% 2px no-repeat,
-        linear-gradient(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.85)) bottom / 100% 2px no-repeat;
+        linear-gradient(var(--pcrc-btn-icon), var(--pcrc-btn-icon)) top / 100% 2px no-repeat,
+        linear-gradient(var(--pcrc-btn-icon), var(--pcrc-btn-icon)) center / 100% 2px no-repeat,
+        linear-gradient(var(--pcrc-btn-icon), var(--pcrc-btn-icon)) bottom / 100% 2px no-repeat;
 }
 
 #pcrc_panel_toggle:after {
@@ -76,14 +85,14 @@
     height: 2px;
     opacity: 0;
     transform: translate(-50%, -50%) rotate(45deg);
-    background: rgba(255, 255, 255, 0.85);
+    background: var(--pcrc-btn-icon);
 }
 
 #pcrc_panel_toggle.pcrc_panel_open:before {
     width: 16px;
     height: 2px;
     opacity: 1;
-    background: rgba(255, 255, 255, 0.85);
+    background: var(--pcrc-btn-icon);
     transform: translate(-50%, -50%) rotate(-45deg);
 }
 
@@ -91,6 +100,41 @@
     width: 16px;
     opacity: 1;
 }
+
+/* Scroll up/down as ONE pill (a compound control) instead of two separate circles -- visually
+ * distinct from the single-purpose round buttons above, and it reads as "one navigation control
+ * with two zones" rather than a third and fourth copy of the same circle shape. */
+#pcrc_scroll_group {
+    position: fixed;
+    right: var(--pcrc-btn-gap);
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 72px);
+    display: none;
+    flex-direction: column;
+    border-radius: 24px;
+    overflow: hidden;
+    z-index: 1000;
+}
+#pcrc_scroll_group button {
+    position: static;
+    width: 48px;
+    height: 44px;
+}
+#pcrc_scroll_group button:first-child {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+#pcrc_scroll_up:before, #pcrc_scroll_down:before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 10px;
+    height: 10px;
+    border-top: 2px solid var(--pcrc-btn-icon);
+    border-right: 2px solid var(--pcrc-btn-icon);
+}
+#pcrc_scroll_up:before { transform: translate(-65%, -35%) rotate(-45deg); }
+#pcrc_scroll_down:before { transform: translate(-35%, -65%) rotate(135deg); }
 
 /* Default (mouse mode): a simple cursor-arrow shape, drawn with a rotated square + notch. */
 #pcrc_floating_keyboard:before {
@@ -101,7 +145,7 @@
     width: 18px;
     height: 18px;
     transform: translate(-60%, -60%) rotate(-45deg);
-    background: rgba(255, 255, 255, 0.85);
+    background: var(--pcrc-btn-icon);
     clip-path: polygon(0 0, 100% 35%, 55% 55%, 35% 100%);
 }
 
@@ -116,12 +160,12 @@
     height: 18px;
     transform: translate(-50%, -50%);
     background: transparent;
-    border: 2px solid rgba(255, 255, 255, 0.85);
+    border: 2px solid var(--pcrc-btn-icon);
     border-radius: 3px;
     box-shadow:
-        inset 6px -7px 0 -6px rgba(255, 255, 255, 0.85),
-        inset -6px -7px 0 -6px rgba(255, 255, 255, 0.85),
-        inset 0px 7px 0 -6px rgba(255, 255, 255, 0.85);
+        inset 6px -7px 0 -6px var(--pcrc-btn-icon),
+        inset -6px -7px 0 -6px var(--pcrc-btn-icon),
+        inset 0px 7px 0 -6px var(--pcrc-btn-icon);
 }
 
 /* Local, zero-latency touch indicator (trackpad.js): tracks the raw finger position instantly,
@@ -176,8 +220,11 @@
         max-width: 100vw;
     }
 
-    #pcrc_floating_keyboard, #pcrc_panel_toggle {
+    #pcrc_floating_keyboard, #pcrc_panel_toggle, #pcrc_scroll_group button {
         display: block;
+    }
+    #pcrc_scroll_group {
+        display: flex;
     }
 
     /* Without this, the browser's own scroll/zoom gesture recognizer can act on the canvas

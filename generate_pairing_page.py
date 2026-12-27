@@ -57,11 +57,12 @@ PAGE = """<!doctype html>
     border-radius: 10px; font-weight: 600; font-size: 1rem;
   }}
   .connect:active {{ background: #4a77e0; }}
+  .connect:focus-visible {{ outline: 2px solid #fff; outline-offset: 2px; }}
 </style></head>
 <body>
   <div class="card">
     <h1>Connect to your PC</h1>
-    <p>Scan with your phone's camera, or tap the button below if you're already on this phone.</p>
+    <p>Scan with your phone&rsquo;s camera, or tap the button below if you&rsquo;re already on this phone.</p>
     <img class="qr" src="/connect-qr.png" alt="QR code to connect">
     <a class="connect" href="{url}">Connect now</a>
   </div>

@@ -102,6 +102,7 @@
     <script type="module" src="app/remember.js"></script>
     <script type="module" src="app/floating-keyboard.js"></script>
     <script type="module" src="app/panel-toggle.js"></script>
+    <script type="module" src="app/scroll-buttons.js"></script>
 </head>
 
 <body>
@@ -406,6 +407,10 @@
     <!-- This is where the RFB elements will attach -->
     <button id="pcrc_floating_keyboard" title="Show keyboard" aria-label="Show keyboard"></button>
     <button id="pcrc_panel_toggle" title="Show panel" aria-label="Show panel"></button>
+    <div id="pcrc_scroll_group" role="group" aria-label="Scroll remote screen">
+        <button id="pcrc_scroll_up" title="Scroll up" aria-label="Scroll up"></button>
+        <button id="pcrc_scroll_down" title="Scroll down" aria-label="Scroll down"></button>
+    </div>
 
     <div id="noVNC_container">
         <!-- Note that Google Chrome on Android doesn't respect any of these,
