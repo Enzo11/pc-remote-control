@@ -8,6 +8,10 @@
 [![Built on noVNC](https://img.shields.io/badge/built%20on-noVNC-informational)](https://github.com/novnc/noVNC)
 [![Shell](https://img.shields.io/badge/backend-Python%203-yellow)](supervisor.py)
 
+**[▶ Watch the 26-second overview](docs/launch-video.mp4)** — a motion-graphics walkthrough of
+the real pairing page design and architecture (not phone-in-hand footage; that's still on the
+way).
+
 </div>
 
 ---
