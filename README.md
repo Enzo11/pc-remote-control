@@ -12,6 +12,12 @@
 the real pairing page design and architecture (not phone-in-hand footage; that's still on the
 way).
 
+
+
+https://github.com/user-attachments/assets/ffc498bf-ff96-436f-b38e-9d68d21da0da
+
+
+
 </div>
 
 ---
@@ -120,8 +126,7 @@ git, since they embed your current, ephemeral tunnel address.)
   profile (or script execution on that exact origin) can read it. This is a deliberate
   convenience tradeoff for a personal-use tool — don't rely on it on a shared or untrusted
   device, and it goes stale anyway whenever the tunnel's address changes (see Limitations).
-- Never commit your VNC password, `.projectbrain/` (this repo's own development notes), or any
-  `*.log` file — see `.gitignore`.
+- Never commit your VNC password, internal development notes, or any  `*.log` file — see `.gitignore`.
 
 ## License
 
