@@ -1,0 +1,7 @@
+.projectbrain/
+*.log
+__pycache__/
+connect-qr.png
+web/index.html
+.claude/
+.mcp.json

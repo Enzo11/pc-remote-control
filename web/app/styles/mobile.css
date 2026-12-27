@@ -1,0 +1,166 @@
+/* Touch-device overrides for noVNC's control bar. Scoped to (pointer: coarse) so a real mouse
+ * keeps the original compact desktop sizing -- only touch gets the larger, easier targets. */
+
+/* Always-visible floating keyboard button -- icon drawn with CSS, no image asset needed.
+ * Hidden on a real desktop (mouse/keyboard already available); shown only for touch. */
+#pcrc_floating_keyboard {
+    display: none;
+    position: fixed;
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
+    width: 56px;
+    height: 56px;
+    min-width: 56px;  /* a generic button rule elsewhere sets min-width:128px -- override it */
+    padding: 0;
+    border-radius: 50%;
+    border: none;
+    background: rgba(40, 40, 44, 0.85);
+    backdrop-filter: blur(4px);
+    z-index: 1000;
+    cursor: pointer;
+}
+
+#pcrc_floating_keyboard:active {
+    background: rgba(70, 70, 76, 0.9);
+}
+
+/* Default (mouse mode): a simple cursor-arrow shape, drawn with a rotated square + notch. */
+#pcrc_floating_keyboard:before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 18px;
+    height: 18px;
+    transform: translate(-60%, -60%) rotate(-45deg);
+    background: rgba(255, 255, 255, 0.85);
+    clip-path: polygon(0 0, 100% 35%, 55% 55%, 35% 100%);
+}
+
+/* Keyboard mode: a small rectangle with a grid of keys, same drawing technique as before.
+ * Combined ID+class selector so this correctly beats the plain-ID default rule above. */
+#pcrc_floating_keyboard.pcrc_mode_keyboard:before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 26px;
+    height: 18px;
+    transform: translate(-50%, -50%);
+    background: transparent;
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    border-radius: 3px;
+    box-shadow:
+        inset 6px -7px 0 -6px rgba(255, 255, 255, 0.85),
+        inset -6px -7px 0 -6px rgba(255, 255, 255, 0.85),
+        inset 0px 7px 0 -6px rgba(255, 255, 255, 0.85);
+}
+
+/* Local, zero-latency touch indicator (trackpad.js): tracks the raw finger position instantly,
+ * independent of the remote dot cursor which only moves after a server round-trip. Growing ring
+ * during a long-press hold uses `linear` -- time passing is linear, any easing here would lie
+ * about how long is left (gestures skill: hold gestures are asymmetric, slow+honest to commit,
+ * instant to cancel). */
+#pcrc_touch_ring {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 36px;
+    height: 36px;
+    margin: -18px 0 0 -18px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.55);
+    background: rgba(255, 255, 255, 0.12);
+    pointer-events: none;
+    z-index: 2000;
+    opacity: 0;
+    transform: scale(0.4);
+    transition: opacity 120ms ease-out, transform 120ms ease-out;
+}
+
+#pcrc_touch_ring.pcrc_visible {
+    opacity: 1;
+}
+
+#pcrc_touch_ring.pcrc_holding {
+    transform: scale(1);
+    border-color: rgba(255, 120, 120, 0.85);
+    transition: transform 500ms linear, border-color 500ms linear;
+}
+
+/* A tap is a discrete, already-finished action -- instant feedback, not a time-based build-up
+ * like the long-press ring above. Quick pulse-and-fade. */
+#pcrc_touch_ring.pcrc_tap {
+    transform: scale(1.3);
+    border-color: rgba(120, 190, 255, 0.9);
+    transition: transform 180ms ease-out, opacity 180ms ease-out, border-color 180ms ease-out;
+}
+
+@media (pointer: coarse) {
+    #pcrc_floating_keyboard {
+        display: block;
+    }
+
+    /* Without this, the browser's own scroll/zoom gesture recognizer can act on the canvas
+     * simultaneously with trackpad.js's touch handling, fighting the drag before preventDefault
+     * fully takes effect. */
+    #noVNC_container canvas {
+        touch-action: none;
+    }
+
+    /* The default handle is a near-invisible 5x6px sliver -- impossible to find by touch.
+     * Replace it with a real, thumb-sized pull tab, always visible along the left edge. */
+    #noVNC_control_bar_handle {
+        width: 28px;
+        height: 72px;
+        left: 0;
+        /* Deliberately not touching top/margin/transform here. noVNC's own JS (ui.js
+         * moveControlbarHandle) recalculates this element's position on every window resize --
+         * including a phone's on-screen keyboard opening/closing -- by reading the handle's
+         * CURRENT on-screen position and rebasing a new transform from it. Any extra offset we
+         * add via top/margin gets silently folded into that "current position" on the next
+         * resize and re-amplified, so the handle visibly drifts further every time (confirmed:
+         * 3 resize events in a row drifted it 405px -> 624px -> 798px, off the bottom of an
+         * 812px screen). Leaving position alone lets JS's own clamping (always keeps it within
+         * the control bar's bounds) do its job without interference -- same stable behavior you
+         * already confirmed felt right, just with a bigger touch target. */
+        z-index: 1;
+        background: rgba(30, 30, 30, 0.55);
+        border-radius: 0 12px 12px 0;
+        backdrop-filter: blur(4px);
+    }
+
+    #noVNC_control_bar_handle:after {
+        width: 4px;
+        height: 28px;
+        top: 50%;
+        transform: translateY(-50%);
+        right: 10px;
+        background: rgba(255, 255, 255, 0.6);
+        border-radius: 2px;
+    }
+
+    /* Every toolbar icon button becomes a real, comfortable touch target (44px minimum). */
+    #noVNC_control_bar .noVNC_button {
+        min-width: 44px;
+        min-height: 44px;
+        padding: 10px;
+    }
+
+    /* noVNC's own settings/clipboard/extra-keys dropdowns (base.css: ".noVNC_panel") are sized
+     * with "100vh". On mobile, 100vh traditionally means the viewport as if the browser's
+     * address bar were hidden -- bigger than what's actually visible whenever that bar is
+     * showing, so the panel can render partly or fully off the real visible screen (looks like
+     * it "disappeared"). 100dvh always tracks the real, currently-visible area; unsupported
+     * browsers simply ignore this line and keep base.css's 100vh. */
+    .noVNC_panel,
+    #noVNC_control_bar > .noVNC_scroll {
+        max-height: 100dvh;
+    }
+    #noVNC_fallback_error > div {
+        max-height: calc(100dvh - 30px - 30px);
+    }
+    #noVNC_clipboard_text {
+        max-height: calc(100dvh - 10em - 25px);
+    }
+}
